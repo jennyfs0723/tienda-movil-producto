@@ -1,65 +1,60 @@
-﻿# Tienda Móvil · Flet + API v1
+﻿# Tienda Móvil · Flet + API v1/v2 (Producto)
 
-Tienda Movil (flet-api-practica) es una aplicación desarrollada en **Python** con **Flet 1.1.4** y **flet-charts 1.1.4** conectada a una **API REST v1** para la gestión de prendas, variantes e inventario, con soporte de modo claro/oscuro, navegación mediante rol y regla de negocio de stock crítico, en la cual si nosotros por ejemplo ponemos el stock en 0 y la regla de negocio es que no puede 
-estar en cero entonces el sistema envia una alerta.
+Tienda Movil es una aplicación móvil desarrollada en **Python** con **Flet 1.1.4** y **flet-charts 1.1.4**, conectada por **HTTPS** a la API REST (`v1` y `v2`) para la gestión de prendas, variantes e inventario, con soporte sin conexión mediante **SQLite**, exportación de reportes pdf y excel y monitoreo de errores con sentry y betterstack.
 
 ## Características principales
 
-- **Autenticación y sesión persistente:** inicio de sesión con token integrado de la API v1, respaldo local en disco y manejo de sesión expirada (`401`).
-- **Navegación responsiva por rol:** `NavigationRail` en pantallas amplias, `NavigationBar` en pantallas compactas y `NavigationDrawer` lateral, ajustando vistas según el rol del usuario.
-- **Dashboard con KPIs y gráficos:** indicadores principales, `BarChart`, `PieChart` y `LineChart` (`flet-charts`), últimos registros y consulta de departamentos desde la API.
-- **CRUD de Prendas y Variantes:** creación, consulta, edición y eliminación con validaciones y mensajes de estado.
-- **Historial con filtros y acciones:** búsqueda, ordenamiento, paginación y acceso directo a edición o borrado con confirmación.
-- **Regla de negocio (Stock Crítico):** umbral configurable de unidades (`<= umbral`), detección de variantes agotadas (`0` unidades) o bajas, aviso visual destacado, filtro por fecha (`DatePicker`) y el historial local persistente de eventos generados.
-- **Manejo de errores y roles:** captura controlada de errores de conexión, permisos (`403`), validación y sesión expirada (`401`), con adaptación de destinos de navegación según el rol.
+- **Modo sin conexión con SQLite:** almacenamiento local de prendas y variantes, indicador visual de estado (*En línea* / *Sin conexión*) con fecha y hora de última sincronización, y cola de operaciones pendientes (`create`, `update`, `delete`) al recuperar conexión.
+- **Ciclo completo de sesión:** autenticación por token, manejo de sesión expirada (`401`) llevando al inicio de sesión sin cerrar la app ni perder el contexto en pantalla, y revocación de token con limpieza de datos locales al cerrar sesión.
+- **Exportación de reportes con filtros:** generación de historial y resumen en **Excel** y **PDF** con filtros aplicados y guardado en **Descargas** en Android.
+- **Gestión de prendas, variantes y regla de negocio:** CRUD de prendas y variantes (tallas alfanuméricas/numéricas como `S`, `M`, `10`, color y disponibilidad) y alerta de stock crítico.
+- **Monitoreo:** registro de errores de peticiones móviles en **Sentry** y **Better Stack**.
 
-## Estructura del proyecto
+---
 
-.
-├── main.py
-├── config.py
-├── models.py
-├── validators.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-├── services/
-│   ├── api_client.py
-│   ├── auth_service.py
-│   ├── dashboard_service.py
-│   ├── prendas_service.py
-│   └── variantes_service.py
-└── ui/
-    ├── components.py
-    └── screens/
-        ├── login_screen.py
-        ├── dashboard_screen.py
-        ├── prendas_screen.py
-        ├── clasificacion_screen.py
-        ├── historial_screen.py
-        └── regla_negocio_screen.py
+## Instalación del APK en Android
 
-## Instalación y ejecución
+1. Descarga el archivo `.apk` desde la sección **Releases** de este repositorio.
+2. En el teléfono o emulador Android, abre el archivo descargado desde **Descargas**.
+3. Si Android lo solicita, permite instalar aplicaciones desde esa fuente/origen desconocido.
+4. Instala y abre la aplicación conectada a la API en producción por **HTTPS**.
 
-1. Crear y activar el entorno virtual:
+---
 
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+## Funcionamiento sin conexión y conflictos con la web
 
-2. Instalar dependencias:
+- **Sin conexión:** la aplicación lee los datos almacenados en la base de datos SQLite local e indica si está *Sin conexión* junto con la última sincronización, sin fallar ni cerrarse.
+- **Cola de cambios pendientes:** los cambios creados o editados sin conexión se pondran en SQLite y se envían a la API al recuperar la conexión.
+- **¿Qué pasa si el mismo registro se modificó en la web mientras estabas sin conexión?**
+  - Al volver a tener conexión, las operaciones encoladas se envían al servidor y se refresca la copia local desde la API; el último cambio que impacta en el servidor prevalece (*última escritura gana*), por lo que conviene revisar los datos tras sincronizar si hubo edición simultánea en la web.
 
-pip install -r requirements.txt
+---
 
-3. Configurar la API v1:
+## Diferencias entre API v1 y API v2
 
-Revisa `config.py` o define la variable de entorno de la URL base de tu API antes de ejecutar (ejemplo en PowerShell):
+- **`/api/v1`:** mantiene la estructura y endpoints estables para los clientes actuales sin romper compatibilidad.
+- **`/api/v2`:** incorpora cambios de contrato (estructura de respuesta, campos o paginación) sin afectar a quienes consumen la `v1`.
+- Ambas versiones están documentadas por separado en **Scramble** y organizadas en carpetas `v1` y `v2` dentro de la colección de **Bruno**.
 
+---
 
-dado que se desplego desde railway, la ruta que usamos en config es la destinada para poder navegar con los endpoints subidos. 
-$env: api_base_url: str = "https://api-practica-production-298b2712.up.railway.app/api/v1"
+## Autenticación y usuarios de prueba
 
-4. Ejecutar la aplicación:
+- Obtén el token mediante el endpoint de inicio de sesión y envíalo en el encabezado `Authorization: Bearer <token>` en las peticiones protegidas.
 
-python main.py
-'@ | Set-Content -Path ".\README.md" -Encoding utf8
-Get-Content ".\README.md" | Select-Object -Last 15
+| Rol | Correo de prueba | Contraseña de prueba | Alcance |
+|---|---|---|---|
+| Administrador | `prueba@correo.com`  | `12345678`  | Gestión completa de inventario, variantes, usuarios/roles y reportes. |
+| Usuario estándar | `cliente@correo.com` | `Password123!`  | Consulta de inventario, movimientos y exportación según permisos. |
+```
+
+## Comandos del repositorio
+
+Para inicializar y subir cambios desde la carpeta local del proyecto (`C:\Cursos\API\tienda-movil-producto`):
+
+```powershell
+git init
+git add .
+git commit -m "feat: actualiza proyecto movil flet y readme para entrega de producto"
+git branch -M main
+git remote add origin https://github.com/jennyfs0723/tienda-movil-producto.git
