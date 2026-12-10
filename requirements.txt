@@ -1,0 +1,5 @@
+﻿flet==1.1.4
+flet-charts==1.1.4
+requests>=2.31.0
+sentry-sdk>=3.0.0
+python-dotenv>=1.0.0
