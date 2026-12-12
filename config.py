@@ -1,5 +1,24 @@
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+
+def _cargar_archivo_env(ruta_archivo: str = "env.production") -> None:
+    ruta = Path(__file__).resolve().parent / ruta_archivo
+    if not ruta.exists():
+        return
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith("#") or "=" not in linea:
+            continue
+        clave, valor = linea.split("=", 1)
+        clave = clave.strip()
+        valor = valor.strip().strip('"').strip("'")
+        if clave:
+            os.environ.setdefault(clave, valor)
+
+
+_cargar_archivo_env("env.production")
 
 
 @dataclass
