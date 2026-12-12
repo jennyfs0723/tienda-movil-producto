@@ -14,10 +14,10 @@ Tienda Movil es una aplicación móvil desarrollada en **Python** con **Flet 1.1
 
 ## Enlaces del sistema en producción
 
-- **API en producción (HTTPS):** `[https://api-practica-production-298b2712.up.railway.app](https://api-practica-production-298b2712.up.railway.app)`
-- **Documentación API v1 (Scramble):** `[https://api-practica-production-298b2712.up.railway.app/docs/api#/](https://api-practica-production-298b2712.up.railway.app/docs/api#/)`
-- **Documentación API v2 (Scramble):** `[https://api-practica-production-298b2712.up.railway.app/docs/v2](https://api-practica-production-298b2712.up.railway.app/docs/v2)`
-- **Release del APK (`v1.0.0`):** `[https://github.com/jennyfs0723/tienda-movil-producto/releases/tag/v1.0.0](https://github.com/jennyfs0723/tienda-movil-producto/releases/tag/v1.0.0)`
+- **API en producción (HTTPS):** `https://api-practica-production-298b2712.up.railway.app`
+- **Documentación API v1 (Scramble):** `https://api-practica-production-298b2712.up.railway.app/docs/api#/`
+- **Documentación API v2 (Scramble):** `https://api-practica-production-298b2712.up.railway.app/docs/v2`
+- **Release del APK (`v1.0.0`):** `https://github.com/jennyfs0723/tienda-movil-producto/releases/tag/v1.0.0`
 
 ---
 
@@ -66,7 +66,5 @@ flet build apk
 
 ---
 
-## Comandos del repositorio
 
-Para inicializar y subir cambios desde la carpeta local del proyecto (`C:\Cursos\API\tienda-movil-producto`):
 
